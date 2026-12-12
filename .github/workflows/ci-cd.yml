@@ -28,3 +28,16 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/auto-deploy-app:latest
+      - name: Deploy application
+        run: |
+          docker pull ${{ secrets.DOCKERHUB_USERNAME }}/auto-deploy-app:latest
+
+          docker stop auto-deploy-container 2>/dev/null || true
+          docker rm auto-deploy-container 2>/dev/null || true
+
+          docker run -d -p 8083:80 \
+            --name auto-deploy-container \
+            ${{ secrets.DOCKERHUB_USERNAME }}/auto-deploy-app:latest
+
+          sleep 3
+          curl -f http://localhost:8083
